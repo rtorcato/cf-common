@@ -1,5 +1,5 @@
 // Canonical sync-changelog for @rtorcato/* docs sites (shipped by
-// @rtorcato/repo-tooling — copy via `repo-tooling copy docusaurus-sync-changelog`).
+// @rtorcato/shared-docs — written by `shared-docs init`).
 //
 // Builds the docs site's changelog page from **GitHub Releases**, not from
 // CHANGELOG.md. The output file is gitignored — it is regenerated on every docs
