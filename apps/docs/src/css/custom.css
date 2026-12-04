@@ -15,6 +15,7 @@
 
 /* ---------- Shared base (fonts + --jt-* + --ifm surface tokens) ---------- */
 @import "./_jt-tokens.css";
+@import "./theme.css";
 
 /* ---------- Light (default) ---------- */
 :root {
