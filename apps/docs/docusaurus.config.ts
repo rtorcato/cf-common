@@ -1,7 +1,15 @@
 import type * as Preset from '@docusaurus/preset-classic'
+import { readFileSync } from 'node:fs'
 import type { Config } from '@docusaurus/types'
+import {
+	footerAbout,
+	footerCopyright,
+	GITHUB_PROFILE,
+	projectFamilyItems,
+	versionChip,
+} from '@rtorcato/shared-docs'
+import { fetchMonthlyDownloads } from '@rtorcato/shared-docs/npm'
 import { themes as prismThemes } from 'prism-react-renderer'
-import { footerCopyright, GITHUB_PROFILE, projectFamilyItems } from '@rtorcato/shared-docs'
 import { MODULES } from './modules'
 
 // The @rtorcato open-source family. Surfaced as a navbar "Projects" dropdown
@@ -40,16 +48,33 @@ const typedocPlugins = Object.entries(MODULES).map(([mod, description]) => [
 	},
 ])
 
-const config: Config = {
+// The published package's version, for the navbar chip and the intro's meta pills.
+const { version: PACKAGE_VERSION } = JSON.parse(
+	readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
+) as { version: string }
+
+// The html-valued helpers (version chip, footer about) bypass Docusaurus's link
+// rewriting, so they need the base URL spelled out.
+const BASE_URL = '/cf-common/'
+
+const TAGLINE = 'Typed TypeScript wrappers and helpers for Cloudflare bindings and APIs.'
+
+const config = async (): Promise<Config> => ({
 	title: 'cf-common',
-	tagline: 'Typed TypeScript wrappers and helpers for Cloudflare bindings and APIs.',
+	tagline: TAGLINE,
 	favicon: 'img/favicon.svg',
 
 	url: 'https://docs.torcato.dev',
-	baseUrl: '/cf-common/',
+	baseUrl: BASE_URL,
 
 	organizationName: 'rtorcato',
 	projectName: 'cf-common',
+
+	// Build-time npm figure for the intro's downloads pill; null (pill hidden) on any failure.
+	customFields: {
+		version: PACKAGE_VERSION,
+		downloads: await fetchMonthlyDownloads('@rtorcato/cf-common'),
+	},
 
 	onBrokenLinks: 'warn',
 
@@ -98,6 +123,7 @@ const config: Config = {
 					sidebarPath: './sidebars.ts',
 					// Marketing landing (src/pages/index.tsx) owns '/', docs live under '/docs'.
 					routeBasePath: '/docs',
+					showLastUpdateTime: true,
 					editUrl: 'https://github.com/rtorcato/cf-common/edit/main/apps/docs/',
 				},
 				blog: false,
@@ -144,12 +170,16 @@ const config: Config = {
 			items: [
 				{ to: '/docs', position: 'left', label: 'Docs' },
 				{ to: '/docs/api', position: 'left', label: 'API' },
-				{ to: '/docs/examples', position: 'left', label: 'Examples' },
 				{
 					type: 'dropdown',
 					label: 'Projects',
 					position: 'left',
 					items: [{ label: 'All on GitHub →', href: GITHUB_PROFILE }, ...PROJECT_FAMILY],
+				},
+				{
+					type: 'html',
+					position: 'right',
+					value: versionChip(PACKAGE_VERSION, `${BASE_URL}docs/changelog`),
 				},
 				{
 					href: 'https://github.com/rtorcato/cf-common',
@@ -167,10 +197,23 @@ const config: Config = {
 			style: 'dark',
 			links: [
 				{
+					className: 'jt-footer-about',
+					items: [
+						{
+							html: footerAbout({
+								name: 'cf-common',
+								description: TAGLINE,
+								logo: `${BASE_URL}img/logo-dark.svg`,
+							}),
+						},
+					],
+				},
+				{
 					title: 'Documentation',
 					items: [
 						{ label: 'Overview', to: '/docs' },
 						{ label: 'Getting started', to: '/docs/guides/getting-started' },
+						{ label: 'Examples', to: '/docs/examples' },
 					],
 				},
 				{
@@ -183,22 +226,17 @@ const config: Config = {
 							label: 'Roadmap',
 							href: 'https://github.com/rtorcato/cf-common/milestones',
 						},
-					],
-				},
-				{
-					title: 'Projects',
-					items: PROJECT_FAMILY,
-				},
-				{
-					title: 'Community',
-					items: [
 						{ label: 'Issues', href: 'https://github.com/rtorcato/cf-common/issues' },
 						{
 							label: 'License (MIT)',
 							href: 'https://github.com/rtorcato/cf-common/blob/main/LICENSE',
 						},
-						{ label: '@rtorcato', href: GITHUB_PROFILE },
 					],
+				},
+				{
+					title: 'Projects',
+					className: 'jt-footer-projects',
+					items: PROJECT_FAMILY,
 				},
 			],
 			copyright: footerCopyright(),
@@ -210,6 +248,6 @@ const config: Config = {
 			additionalLanguages: ['bash', 'json', 'typescript'],
 		},
 	} satisfies Preset.ThemeConfig,
-}
+})
 
 export default config
