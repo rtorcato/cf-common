@@ -61,6 +61,16 @@
 	--jc-gold-soft: rgba(243, 128, 32, 0.16);
 	--jc-gold-border: rgba(243, 128, 32, 0.5);
 	--jc-shadow: 0 22px 50px -26px rgba(20, 28, 44, 0.3);
+
+	/* Shared-docs layout tokens (Pills, FeatureGrid, NextSteps, sidebar sections)
+	   follow the site's own colours. Text-safe orange for text, full orange for fills. */
+	--jt-accent: var(--jc-gold);
+	--jt-accent-fill: var(--jc-gold-fill);
+	--jt-on-accent: var(--jc-on-gold);
+	--jt-heading: var(--jc-heading);
+	--jt-text: var(--jc-text);
+	--jt-surface2: var(--jc-surface2);
+	--jt-code-bg: var(--jc-code-bg);
 }
 
 /* ---------- Dark ---------- */
@@ -100,6 +110,17 @@
 	--jc-gold-soft: rgba(250, 173, 63, 0.12);
 	--jc-gold-border: rgba(250, 173, 63, 0.34);
 	--jc-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.75);
+
+	--jt-accent: var(--jc-gold);
+	--jt-accent-fill: var(--jc-gold-fill);
+	--jt-on-accent: var(--jc-on-gold);
+	--jt-bg: var(--jc-bg);
+	--jt-bg2: var(--jc-bg2);
+	--jt-surface: var(--jc-surface);
+	--jt-surface2: var(--jc-surface2);
+	--jt-code-bg: var(--jc-code-bg);
+	--jt-heading: var(--jc-heading);
+	--jt-text: var(--jc-text);
 }
 
 /* ---------- Navbar ---------- */
