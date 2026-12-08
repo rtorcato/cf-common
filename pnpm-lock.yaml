@@ -20,8 +20,8 @@ importers:
   .:
     dependencies:
       '@rtorcato/js-common':
-        specifier: ^6.1.0
-        version: 6.2.0(@inquirer/prompts@8.8.1(@types/node@26.6.6))(chalk-animation@2.0.3)(chalk@6.0.1)(commander@15.1.0)(gradient-string@3.0.0)(pino-pretty@13.2.0)(pino@10.3.1)(short-uuid@6.0.3)(zod@4.6.6)
+        specifier: ^6.2.1
+        version: 6.2.1(@inquirer/prompts@8.8.1(@types/node@26.6.6))(chalk-animation@2.0.3)(chalk@6.0.1)(commander@15.1.0)(gradient-string@3.0.0)(pino-pretty@13.2.0)(pino@10.3.1)(short-uuid@6.0.3)
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.6.8
@@ -3041,12 +3041,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rtorcato/js-common@6.2.0':
-    resolution: {integrity: sha512-rtKDljAHvZPyD3EoTPRkuhAYqxYMGxupkTwLgnDR9ifh/PJtZ5AHfcK4UOvxatryqIE94+GIvj9W9Yv8EC7fzQ==}
+  '@rtorcato/js-common@6.2.1':
+    resolution: {integrity: sha512-3tLbCj2TdZfL+I114SBhbpgkmlP/KIC6jBKUP8dd1XLZNQZ8xRZ/efe1uV+MsRmnEkYqTuK+iU9zGaaeEmPM5g==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
-      '@inquirer/prompts': ^8.7.2
+      '@inquirer/prompts': ^8.7.4
       chalk: ^6.0.1
       chalk-animation: ^2.0.3
       commander: ^15.0.0
@@ -3055,8 +3055,8 @@ packages:
       pino: ^10.1.0
       pino-pretty: ^13.0.0
       short-uuid: ^6.0.3
-      uuid: ^14.0.2
-      zod: ^4.6.5
+      uuid: ^14.0.3
+      zod: ^4.6.7
     peerDependenciesMeta:
       '@inquirer/prompts':
         optional: true
@@ -12606,7 +12606,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.65.1':
     optional: true
 
-  '@rtorcato/js-common@6.2.0(@inquirer/prompts@8.8.1(@types/node@26.6.6))(chalk-animation@2.0.3)(chalk@6.0.1)(commander@15.1.0)(gradient-string@3.0.0)(pino-pretty@13.2.0)(pino@10.3.1)(short-uuid@6.0.3)(zod@4.6.6)':
+  '@rtorcato/js-common@6.2.1(@inquirer/prompts@8.8.1(@types/node@26.6.6))(chalk-animation@2.0.3)(chalk@6.0.1)(commander@15.1.0)(gradient-string@3.0.0)(pino-pretty@13.2.0)(pino@10.3.1)(short-uuid@6.0.3)':
     optionalDependencies:
       '@inquirer/prompts': 8.8.1(@types/node@26.6.6)
       chalk: 6.0.1
@@ -12616,7 +12616,6 @@ snapshots:
       pino: 10.3.1
       pino-pretty: 13.2.0
       short-uuid: 6.0.3
-      zod: 4.6.6
 
   '@rtorcato/repo-ai@3.11.0(@types/node@26.6.6)':
     dependencies:

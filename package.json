@@ -200,7 +200,7 @@
     "*.{json,md,yml,yaml}": "biome format --write --no-errors-on-unmatched"
   },
   "dependencies": {
-    "@rtorcato/js-common": "^6.1.0"
+    "@rtorcato/js-common": "^6.2.1"
   },
   "peerDependencies": {
     "@cloudflare/puppeteer": "^1.4.0 || ^2.0.0"
