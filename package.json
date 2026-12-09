@@ -39,7 +39,7 @@
     "@biomejs/biome": "^2.6.8",
     "@changesets/cli": "^3.0.3",
     "@cloudflare/puppeteer": "^2.0.1",
-    "@cloudflare/vitest-plugin": "1.9.1",
+    "@cloudflare/vitest-plugin": "1.10.4",
     "@cloudflare/workers-types": "^5.20261124.1",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
@@ -52,8 +52,8 @@
     "size-limit": "^14.3.0",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1",
-    "wrangler": "4.167.0"
+    "vitest": "^5.1.2",
+    "wrangler": "4.171.1"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
