@@ -33,9 +33,11 @@
     "sync:agents": "node scripts/sync-agents.mjs",
     "check:agents": "node scripts/sync-agents.mjs --check",
     "verify": "pnpm check:agents && pnpm typecheck && pnpm check && pnpm exec vitest run",
-    "size-limit": "size-limit"
+    "size-limit": "size-limit",
+    "check:package": "publint && attw --pack . --profile esm-only"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@biomejs/biome": "^2.6.8",
     "@changesets/cli": "^3.0.3",
     "@cloudflare/puppeteer": "^2.0.1",
@@ -49,6 +51,7 @@
     "@types/node": "^26.6.6",
     "husky": "^9.0.0",
     "lint-staged": "^17.6.2",
+    "publint": "^0.3.25",
     "size-limit": "^14.3.0",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
@@ -60,128 +63,128 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./errors": {
-      "import": "./dist/errors/index.js",
-      "types": "./dist/errors/index.d.ts"
+      "types": "./dist/errors/index.d.ts",
+      "import": "./dist/errors/index.js"
     },
     "./env": {
-      "import": "./dist/env/index.js",
-      "types": "./dist/env/index.d.ts"
+      "types": "./dist/env/index.d.ts",
+      "import": "./dist/env/index.js"
     },
     "./kv": {
-      "import": "./dist/kv/index.js",
-      "types": "./dist/kv/index.d.ts"
+      "types": "./dist/kv/index.d.ts",
+      "import": "./dist/kv/index.js"
     },
     "./r2": {
-      "import": "./dist/r2/index.js",
-      "types": "./dist/r2/index.d.ts"
+      "types": "./dist/r2/index.d.ts",
+      "import": "./dist/r2/index.js"
     },
     "./r2-presign": {
-      "import": "./dist/r2-presign/index.js",
-      "types": "./dist/r2-presign/index.d.ts"
+      "types": "./dist/r2-presign/index.d.ts",
+      "import": "./dist/r2-presign/index.js"
     },
     "./cache": {
-      "import": "./dist/cache/index.js",
-      "types": "./dist/cache/index.d.ts"
+      "types": "./dist/cache/index.d.ts",
+      "import": "./dist/cache/index.js"
     },
     "./assets": {
-      "import": "./dist/assets/index.js",
-      "types": "./dist/assets/index.d.ts"
+      "types": "./dist/assets/index.d.ts",
+      "import": "./dist/assets/index.js"
     },
     "./d1": {
-      "import": "./dist/d1/index.js",
-      "types": "./dist/d1/index.d.ts"
+      "types": "./dist/d1/index.d.ts",
+      "import": "./dist/d1/index.js"
     },
     "./http": {
-      "import": "./dist/http/index.js",
-      "types": "./dist/http/index.d.ts"
+      "types": "./dist/http/index.d.ts",
+      "import": "./dist/http/index.js"
     },
     "./request": {
-      "import": "./dist/request/index.js",
-      "types": "./dist/request/index.d.ts"
+      "types": "./dist/request/index.d.ts",
+      "import": "./dist/request/index.js"
     },
     "./access": {
-      "import": "./dist/access/index.js",
-      "types": "./dist/access/index.d.ts"
+      "types": "./dist/access/index.d.ts",
+      "import": "./dist/access/index.js"
     },
     "./turnstile": {
-      "import": "./dist/turnstile/index.js",
-      "types": "./dist/turnstile/index.d.ts"
+      "types": "./dist/turnstile/index.d.ts",
+      "import": "./dist/turnstile/index.js"
     },
     "./ratelimit": {
-      "import": "./dist/ratelimit/index.js",
-      "types": "./dist/ratelimit/index.d.ts"
+      "types": "./dist/ratelimit/index.d.ts",
+      "import": "./dist/ratelimit/index.js"
     },
     "./cron": {
-      "import": "./dist/cron/index.js",
-      "types": "./dist/cron/index.d.ts"
+      "types": "./dist/cron/index.d.ts",
+      "import": "./dist/cron/index.js"
     },
     "./ai": {
-      "import": "./dist/ai/index.js",
-      "types": "./dist/ai/index.d.ts"
+      "types": "./dist/ai/index.d.ts",
+      "import": "./dist/ai/index.js"
     },
     "./ai-gateway": {
-      "import": "./dist/ai-gateway/index.js",
-      "types": "./dist/ai-gateway/index.d.ts"
+      "types": "./dist/ai-gateway/index.d.ts",
+      "import": "./dist/ai-gateway/index.js"
     },
     "./pipelines": {
-      "import": "./dist/pipelines/index.js",
-      "types": "./dist/pipelines/index.d.ts"
+      "types": "./dist/pipelines/index.d.ts",
+      "import": "./dist/pipelines/index.js"
     },
     "./browser": {
-      "import": "./dist/browser/index.js",
-      "types": "./dist/browser/index.d.ts"
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
     },
     "./queues": {
-      "import": "./dist/queues/index.js",
-      "types": "./dist/queues/index.d.ts"
+      "types": "./dist/queues/index.d.ts",
+      "import": "./dist/queues/index.js"
     },
     "./ws": {
-      "import": "./dist/ws/index.js",
-      "types": "./dist/ws/index.d.ts"
+      "types": "./dist/ws/index.d.ts",
+      "import": "./dist/ws/index.js"
     },
     "./workflows": {
-      "import": "./dist/workflows/index.js",
-      "types": "./dist/workflows/index.d.ts"
+      "types": "./dist/workflows/index.d.ts",
+      "import": "./dist/workflows/index.js"
     },
     "./secrets": {
-      "import": "./dist/secrets/index.js",
-      "types": "./dist/secrets/index.d.ts"
+      "types": "./dist/secrets/index.d.ts",
+      "import": "./dist/secrets/index.js"
     },
     "./api": {
-      "import": "./dist/api/index.js",
-      "types": "./dist/api/index.d.ts"
+      "types": "./dist/api/index.d.ts",
+      "import": "./dist/api/index.js"
     },
     "./vectorize": {
-      "import": "./dist/vectorize/index.js",
-      "types": "./dist/vectorize/index.d.ts"
+      "types": "./dist/vectorize/index.d.ts",
+      "import": "./dist/vectorize/index.js"
     },
     "./hyperdrive": {
-      "import": "./dist/hyperdrive/index.js",
-      "types": "./dist/hyperdrive/index.d.ts"
+      "types": "./dist/hyperdrive/index.d.ts",
+      "import": "./dist/hyperdrive/index.js"
     },
     "./do": {
-      "import": "./dist/do/index.js",
-      "types": "./dist/do/index.d.ts"
+      "types": "./dist/do/index.d.ts",
+      "import": "./dist/do/index.js"
     },
     "./rpc": {
-      "import": "./dist/rpc/index.js",
-      "types": "./dist/rpc/index.d.ts"
+      "types": "./dist/rpc/index.d.ts",
+      "import": "./dist/rpc/index.js"
     },
     "./email": {
-      "import": "./dist/email/index.js",
-      "types": "./dist/email/index.d.ts"
+      "types": "./dist/email/index.d.ts",
+      "import": "./dist/email/index.js"
     },
     "./analytics": {
-      "import": "./dist/analytics/index.js",
-      "types": "./dist/analytics/index.d.ts"
+      "types": "./dist/analytics/index.d.ts",
+      "import": "./dist/analytics/index.js"
     },
     "./images": {
-      "import": "./dist/images/index.js",
-      "types": "./dist/images/index.d.ts"
+      "types": "./dist/images/index.d.ts",
+      "import": "./dist/images/index.js"
     }
   },
   "files": [
