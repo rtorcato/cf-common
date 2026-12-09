@@ -21,8 +21,10 @@ APIs — in the spirit of [`js-common`](https://docs.torcato.dev/js-common/) and
 [`browser-common`](https://docs.torcato.dev/browser-common/).
 
 Each module is a **thin, well-typed convenience layer** over a Cloudflare
-service — not a framework. Tree-shakeable subpath exports, zero required runtime
-dependencies, built for the Workers (workerd) runtime.
+service — not a framework. Tree-shakeable subpath exports, one runtime dependency
+([`@rtorcato/js-common`](https://docs.torcato.dev/js-common/)), built for the Workers
+(workerd) runtime. [`@cloudflare/puppeteer`](https://www.npmjs.com/package/@cloudflare/puppeteer)
+is an optional peer dependency, needed only for `browser`.
 
 ## Install
 
@@ -31,42 +33,35 @@ pnpm add @rtorcato/cf-common
 ```
 
 **Requirements:** Node >= 24 and a Cloudflare Workers project (Wrangler).
-TypeScript ≥ 5.0 is recommended — every public API ships with strict types and
-JSDoc. On older Node, npm quietly installs the last 1.x release instead of the
+The types are tested against TypeScript 7, the version CI builds with. Every
+public API ships with strict types and JSDoc. On older Node, npm quietly installs the last 1.x release instead of the
 current major, with no warning.
 
 ## Quick start
 
 ```ts
-import { getBinding, requireEnv } from '@rtorcato/cf-common/env'
+import { getBinding } from '@rtorcato/cf-common/env'
+import { CloudflareError } from '@rtorcato/cf-common/errors'
+import { defineFetch } from '@rtorcato/cf-common/http'
 import { createKvStore } from '@rtorcato/cf-common/kv'
-import { toCloudflareError } from '@rtorcato/cf-common/errors'
 
 interface User {
   id: number
   name: string
 }
 
-export default {
-  async fetch(req: Request, env: Record<string, unknown>): Promise<Response> {
-    try {
-      // Throws a 500 if the binding is missing — a deploy misconfiguration,
-      // not a client error.
-      const users = createKvStore<User>(getBinding(env, 'USERS'))
+// defineFetch maps anything thrown to a JSON `{ error, code }` response with
+// the right status. A 5xx never leaks its message.
+export default defineFetch(async (_req, env: Record<string, unknown>) => {
+  // Throws a non-exposed 500 if the binding is missing — a deploy
+  // misconfiguration, not a client error.
+  const users = createKvStore<User>(getBinding(env, 'USERS'))
 
-      const user = await users.get('u:42') // User | null, JSON-parsed
-      if (!user) return Response.json({ error: 'Not found' }, { status: 404 })
+  const user = await users.get('u:42') // User | null, JSON-parsed
+  if (!user) throw new CloudflareError('Not found', { status: 404 })
 
-      return Response.json(user)
-    } catch (err) {
-      const e = toCloudflareError(err)
-      return Response.json(
-        { error: e.expose ? e.message : 'Internal error', code: e.code },
-        { status: e.status }
-      )
-    }
-  },
-}
+  return Response.json(user)
+})
 ```
 
 ## Modules
@@ -77,9 +72,13 @@ Each module is a separate subpath import, so you ship only what you use.
 | --- | --- | --- |
 | [`@rtorcato/cf-common/errors`](https://docs.torcato.dev/cf-common/docs/api/errors) | `CloudflareError` (HTTP `status` + `expose` + `code`), `isCloudflareError`, `toCloudflareError` | ✅ Shipped |
 | [`@rtorcato/cf-common/env`](https://docs.torcato.dev/cf-common/docs/api/env) | `getBinding`, `requireEnv`, `getEnv` — typed access to Worker bindings and vars | ✅ Shipped |
+| [`@rtorcato/cf-common/http`](https://docs.torcato.dev/cf-common/docs/api/http) | `defineFetch` + `errorResponse` + `error` + `corsHeaders` + `withCors` + `preflight` — a `fetch` wrapper that maps a thrown `CloudflareError` to a JSON error response, plus CORS helpers | ✅ Shipped |
+| [`@rtorcato/cf-common/request`](https://docs.torcato.dev/cf-common/docs/api/request) | `cf` + `parseJson` + `bearerToken` + `clientIp` — the request's `cf` properties, a schema-validated JSON body, the bearer token and the client IP | ✅ Shipped |
 | [`@rtorcato/cf-common/kv`](https://docs.torcato.dev/cf-common/docs/api/kv) | `createKvStore` — typed JSON get/put/delete/list with TTL + metadata | ✅ Shipped |
-| `@rtorcato/cf-common/ratelimit` | `rateLimit` — typed Rate Limiting binding wrapper with IP / identifier keys | ✅ Shipped |
+| [`@rtorcato/cf-common/ratelimit`](https://docs.torcato.dev/cf-common/docs/api/ratelimit) | `rateLimit` — typed Rate Limiting binding wrapper with IP / identifier keys | ✅ Shipped |
 | [`@rtorcato/cf-common/access`](https://docs.torcato.dev/cf-common/docs/api/access) | `verifyAccessJwt` + `accessJwt` — verify the Cloudflare Access JWT assertion against the team JWKS | ✅ Shipped |
+| [`@rtorcato/cf-common/turnstile`](https://docs.torcato.dev/cf-common/docs/api/turnstile) | `verifyTurnstile` + `assertTurnstile` — verify a Turnstile token server-side; `assertTurnstile` throws a 403 `CloudflareError` on failure | ✅ Shipped |
+| [`@rtorcato/cf-common/cron`](https://docs.torcato.dev/cf-common/docs/api/cron) | `defineScheduled` — map each cron trigger to a job; an unmatched trigger throws `CRON_NO_MATCH` | ✅ Shipped |
 | [`@rtorcato/cf-common/ai`](https://docs.torcato.dev/cf-common/docs/api/ai) | `runAi` — typed Workers AI `run()`, input and output types picked by model name | ✅ Shipped |
 | [`@rtorcato/cf-common/ai-gateway`](https://docs.torcato.dev/cf-common/docs/api/ai-gateway) | `createAiGateway` + `gatewayUrl` + `gatewayHeaders` — route provider calls through AI Gateway with typed `cf-aig-*` cache, metadata and retry options | ✅ Shipped |
 | [`@rtorcato/cf-common/browser`](https://docs.torcato.dev/cf-common/docs/api/browser) | `withBrowser` + `screenshot` + `pdf` — Browser Rendering with the browser always closed, and one-call screenshots and PDFs of a URL or HTML (peer dependency `@cloudflare/puppeteer`) | ✅ Shipped |
@@ -102,10 +101,7 @@ Each module is a separate subpath import, so you ship only what you use.
 | [`@rtorcato/cf-common/images`](https://docs.torcato.dev/cf-common/docs/api/images) | `createImagesApi` + `imageUrl` + `transformUrl` + `signImageUrl` — Cloudflare Images uploads (direct creator URLs too), typed variant and transform URLs, and signed delivery URLs | ✅ Shipped |
 | [`@rtorcato/cf-common/d1`](https://docs.torcato.dev/cf-common/docs/api/d1) | `query`/`queryFirst`/`execute`/`batch` + idempotent `runMigrations` | ✅ Shipped |
 
-More land incrementally (HTTP, Request, Queues, Durable Objects, Cache, Workers
-AI, …). See the [milestones](https://github.com/rtorcato/cf-common/milestones)
-for the roadmap, or the
-[Beta milestone](https://github.com/rtorcato/cf-common/milestone/1) for what's next.
+Missing a Cloudflare service? [Open an issue](https://github.com/rtorcato/cf-common/issues).
 
 ## Use with AI
 
