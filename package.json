@@ -12,6 +12,12 @@
   "bugs": {
     "url": "https://github.com/rtorcato/cf-common/issues"
   },
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "claude-skills",
+    "agent-skills"
+  ],
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
