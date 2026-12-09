@@ -190,6 +190,35 @@ jobs:
       - name: ✅ Matrix result
         run: test "${{ needs.test-matrix.result }}" = success
 
+  # The workerd suites (*.workers.test.ts) run on the real runtime via
+  # @cloudflare/vitest-plugin; `pnpm test` excludes them.
+  test-workers:
+    runs-on: ubuntu-latest
+    needs: [dependencies, check-skip]
+    if: needs.check-skip.outputs.should-skip != 'true'
+    steps:
+      - name: 📦 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: 📦 Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: 📦 Restore dependencies cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.pnpm-store
+            node_modules
+          key: ${{ needs.dependencies.outputs.cache-key }}
+
+      - name: 🧪 Run workerd tests
+        run: pnpm test:workers
+
   build:
     runs-on: ubuntu-latest
     needs: [dependencies, check-skip]
@@ -232,7 +261,7 @@ jobs:
   # or cancelled one fails the gate.
   ci:
     runs-on: ubuntu-latest
-    needs: [check-skip, dependencies, lint, changeset, typecheck, test-matrix, test, build]
+    needs: [check-skip, dependencies, lint, changeset, typecheck, test-matrix, test, test-workers, build]
     if: always()
     permissions: {}
     steps:
