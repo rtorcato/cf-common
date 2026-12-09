@@ -246,6 +246,11 @@ jobs:
       - name: 🏗️ Build project
         run: pnpm build
 
+      # publint checks the package.json shape; attw checks that types resolve for every
+      # export. The package is ESM-only, so the esm-only profile skips the CJS/node10 rows.
+      - name: 🔍 Check package shape (publint + attw)
+        run: pnpm check:package
+
       - name: 📦 Upload build artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
