@@ -12,10 +12,32 @@ export interface AiGatewayConfig {
 }
 
 /**
- * Per-request gateway settings. The names match the `gateway` option of the
- * Workers AI binding's `run()` (minus `id`), so the same object works for both.
+ * Per-request multi-provider routing, sent as `cf-aig-*` headers. Provider ids
+ * are the ones listed under **Providers** on a model's catalog page
+ * (`workers-ai`, `groq`, `google-vertex-ai`, …).
  */
-export type AiGatewayOptions = Omit<GatewayOptions, 'id'>
+export interface AiGatewayRoutingOptions {
+	/**
+	 * Use only these providers (`cf-aig-allowed-providers`). Works even when
+	 * multi-provider routing is off for the gateway. If none of them serves the
+	 * model, the gateway returns a `400`.
+	 */
+	allowedProviders?: readonly string[]
+	/**
+	 * Providers to try first, in order (`cf-aig-provider-order`). A preference:
+	 * the gateway can still fall back to a provider not listed.
+	 */
+	providerOrder?: readonly string[]
+	/** Order the providers not in `providerOrder` by token price, lowest first (`cf-aig-provider-sort`). */
+	providerSort?: 'price'
+}
+
+/**
+ * Per-request gateway settings. Apart from the routing fields, the names match
+ * the `gateway` option of the Workers AI binding's `run()` (minus `id`), so the
+ * same object works for both.
+ */
+export type AiGatewayOptions = Omit<GatewayOptions, 'id'> & AiGatewayRoutingOptions
 
 /** A typed client over one AI Gateway's provider endpoints. */
 export interface AiGatewayClient {
@@ -53,6 +75,20 @@ const invalid = (what: string) =>
 // another gateway or account on the same host, with the same credentials.
 const DOT_SEGMENT = /^(\.|%2e){1,2}$/i
 
+// Provider ids are slugs. Anything else (a comma, CR/LF, a space) could split
+// the list or inject another header, so it is rejected rather than encoded.
+const PROVIDER_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
+
+function providerList(value: readonly string[] | undefined, what: string): string | undefined {
+	if (value === undefined) return undefined
+	if (!Array.isArray(value) || value.length === 0) throw invalid(what)
+	for (const id of value) {
+		if (typeof id !== 'string' || !PROVIDER_ID.test(id)) throw invalid(what)
+	}
+	if (new Set(value).size !== value.length) throw invalid(what)
+	return value.join(',')
+}
+
 function segment(value: string, what: string): string {
 	if (!value || DOT_SEGMENT.test(value)) throw invalid(what)
 	return encodeURIComponent(value)
@@ -77,10 +113,14 @@ export function gatewayUrl(
 
 /**
  * Turn {@link AiGatewayOptions} (and an optional gateway token) into the
- * `cf-aig-*` request headers. Unset options add no header.
+ * `cf-aig-*` request headers. Unset options add no header. An empty, duplicated
+ * or non-slug provider list, or a `providerSort` other than `'price'`, throws a
+ * non-exposed 500 `AI_GATEWAY_INVALID`.
  *
  * @example
  * fetch(url, { headers: { ...gatewayHeaders({ cacheTtl: 300, metadata: { user: 'u_1' } }) } })
+ * gatewayHeaders({ providerOrder: ['groq', 'workers-ai'], providerSort: 'price' })
+ * // { 'cf-aig-provider-order': 'groq,workers-ai', 'cf-aig-provider-sort': 'price' }
  */
 export function gatewayHeaders(
 	options: AiGatewayOptions = {},
@@ -100,6 +140,12 @@ export function gatewayHeaders(
 	set('max-attempts', options.retries?.maxAttempts)
 	set('retry-delay', options.retries?.retryDelayMs)
 	set('backoff', options.retries?.backoff)
+	set('allowed-providers', providerList(options.allowedProviders, 'allowed providers'))
+	set('provider-order', providerList(options.providerOrder, 'provider order'))
+	if (options.providerSort !== undefined && options.providerSort !== 'price') {
+		throw invalid('provider sort')
+	}
+	set('provider-sort', options.providerSort)
 	if (options.metadata) {
 		// ponytail: bigint metadata goes out as a string; JSON has no bigint.
 		set(
