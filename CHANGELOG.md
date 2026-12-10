@@ -1,5 +1,16 @@
 # @rtorcato/cf-common
 
+## 2.2.0
+
+### Minor Changes
+
+- db063c5: feat(ai-gateway): add typed multi-provider routing options. `allowedProviders`, `providerOrder` and `providerSort: 'price'` on `AiGatewayOptions` map to the `cf-aig-allowed-providers`, `cf-aig-provider-order` and `cf-aig-provider-sort` headers. Invalid provider ids (a comma, a space, CR/LF), duplicates and empty lists throw `AI_GATEWAY_INVALID`. Existing callers are unchanged.
+- b64a8c7: feat(turnstile): add a `region` option (`'global'` | `'china'`) to `verifyTurnstile` and `assertTurnstile`, so China-region widgets are verified at `challenges.cloudflare-cn.com`. Defaults to `'global'`; existing callers are unchanged.
+
+### Patch Changes
+
+- ed1930d: Add npm keywords (`claude-code`, `claude-code-plugin`, `claude-skills`, `agent-skills`) so the skill is easier to find in agent-skill directories.
+
 ## 2.1.0
 
 ### Minor Changes
