@@ -61,6 +61,30 @@ If `siteverify` itself returns a non-2xx status, both functions throw a `502`
 `CloudflareError` with code `TURNSTILE_HTTP_ERROR`. That is an outage, not a
 failed challenge.
 
+## China-region widgets
+
+Turnstile Enterprise can create a widget in the China region
+(`"region": "china"`, or **Widget region: China** in the dashboard). The region
+is fixed once the widget exists. Its tokens are only valid on Cloudflare's
+in-China endpoint, so pass `region: 'china'`:
+
+```ts
+await assertTurnstile(token, requireEnv(env, 'TURNSTILE_SECRET'), { region: 'china' })
+```
+
+On the page, load the widget script from the China host too:
+
+```html
+<script src="https://challenges.cloudflare-cn.com/turnstile/v0/api.js" async defer></script>
+```
+
+`region` is `'global'` (the default) or `'china'`; any other value throws a
+`TypeError` before the secret is sent anywhere. Cloudflare only accepts China
+checks from a Mainland China source IP, so the code that calls
+`verifyTurnstile` has to run there. See Cloudflare's
+[Turnstile in China](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/)
+guide.
+
 ## Good to know
 
 - A token is single use and expires after a few minutes. A second check of the
