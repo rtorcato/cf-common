@@ -80,6 +80,45 @@ describe('ai-gateway module', () => {
 		})
 	})
 
+	it('gatewayHeaders maps the routing options to comma-separated cf-aig headers', () => {
+		expect(
+			gatewayHeaders({
+				allowedProviders: ['groq', 'fireworks'],
+				providerOrder: ['google-vertex-ai'],
+				providerSort: 'price',
+			})
+		).toEqual({
+			'cf-aig-allowed-providers': 'groq,fireworks',
+			'cf-aig-provider-order': 'google-vertex-ai',
+			'cf-aig-provider-sort': 'price',
+		})
+	})
+
+	it.each([
+		[{ allowedProviders: [] }],
+		[{ allowedProviders: ['groq,openai'] }],
+		[{ allowedProviders: ['groq\r\nx-evil: 1'] }],
+		[{ allowedProviders: ['groq\n'] }],
+		[{ providerOrder: ['groq', ' workers-ai'] }],
+		[{ providerOrder: ['groq', 'groq'] }],
+		[{ providerOrder: [''] }],
+		[{ providerOrder: 'groq,openai' as unknown as string[] }],
+		[{ providerOrder: [1] as unknown as string[] }],
+		[{ providerSort: 'latency' as 'price' }],
+	])('gatewayHeaders rejects unsafe routing options %j', (options) => {
+		expect(() => gatewayHeaders(options)).toThrow(
+			expect.objectContaining({ status: 500, expose: false, code: 'AI_GATEWAY_INVALID' })
+		)
+	})
+
+	it('fetch rejects bad routing options before sending', async () => {
+		const calls = stubFetch(() => new Response('ok'))
+		const gw = createAiGateway({ accountId: 'acct', gatewayId: 'prod' })
+		const err = await caught(gw.fetch('openai', '/x', {}, { providerOrder: ['a\r\nb'] }))
+		expect(err).toMatchObject({ code: 'AI_GATEWAY_INVALID' })
+		expect(calls).toHaveLength(0)
+	})
+
 	it('fetch sends to the provider path with init and gateway headers merged', async () => {
 		const calls = stubFetch(() => new Response('ok'))
 		const gw = createAiGateway({ accountId: 'acct', gatewayId: 'prod', token: TOKEN })

@@ -66,8 +66,8 @@ SDK.
 
 ## Options
 
-The options are the Workers AI binding's `gateway` option without `id`, so the
-same object works in both places.
+Apart from the routing options, these are the Workers AI binding's `gateway`
+option without `id`, so the same object works in both places.
 
 | Option | Header |
 | --- | --- |
@@ -79,9 +79,41 @@ same object works in both places.
 | `eventId` | `cf-aig-event-id` |
 | `requestTimeoutMs` | `cf-aig-request-timeout` |
 | `retries.maxAttempts` / `retryDelayMs` / `backoff` | `cf-aig-max-attempts` / `cf-aig-retry-delay` / `cf-aig-backoff` |
+| `allowedProviders` | `cf-aig-allowed-providers` (comma-separated) |
+| `providerOrder` | `cf-aig-provider-order` (comma-separated) |
+| `providerSort` | `cf-aig-provider-sort` (`'price'`) |
 
 The client's `token` is sent as `cf-aig-authorization: Bearer <token>`. Options
 win over a `cf-aig-*` header you also set in `init`.
+
+## Multi-provider routing
+
+With [multi-provider routing](https://developers.cloudflare.com/ai-gateway/features/routing/multi-provider-routing/),
+a request for a model can go to any provider that serves it. Three options steer
+it per request:
+
+```ts
+await gateway.json('workers-ai', '/v1/chat/completions', body, {
+  providerOrder: ['groq', 'workers-ai'], // try these first; fallback still allowed
+  providerSort: 'price', // then cheapest first
+})
+
+await gateway.json('workers-ai', '/v1/chat/completions', body, {
+  allowedProviders: ['groq', 'fireworks'], // only these, or a 400
+})
+```
+
+- `allowedProviders` is the only one that restricts the pool. It works even when
+  routing is off for the gateway.
+- `providerOrder` is a preference. The gateway can still fall back to a provider
+  you didn't list, or skip an unhealthy one.
+- `providerSort: 'price'` orders the providers `providerOrder` doesn't list.
+
+Provider ids are the ones under **Providers** on the model's catalog page. Each
+one must be a slug (letters, digits, `.`, `_`, `-`) and appear once. A list that
+is empty, has a duplicate, or has a comma, space or line break in an id throws
+`AI_GATEWAY_INVALID` before anything is sent. Turning routing on or off for
+the whole gateway is a dashboard or REST setting, not a request option.
 
 ## Workers AI
 
@@ -104,7 +136,7 @@ Without a binding, call Workers AI over REST through the gateway with provider
 | Code | Status | When |
 | --- | --- | --- |
 | `AI_GATEWAY_FAILED` | 502 (not exposed) | Network error, a non-2xx response (a 3xx included, since redirects are never followed), or a non-JSON body from `json`. The upstream status and body are on `cause` |
-| `AI_GATEWAY_INVALID` | 500 (not exposed) | An empty account or gateway id, or a `.`/`..` id, provider or path segment |
+| `AI_GATEWAY_INVALID` | 500 (not exposed) | An empty account or gateway id, a `.`/`..` id, provider or path segment, or an invalid routing option |
 
 Neither the gateway token nor a provider key appears in the error message.
 
