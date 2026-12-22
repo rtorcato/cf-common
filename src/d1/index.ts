@@ -75,7 +75,10 @@ export function batch<T = unknown>(
 	)
 }
 
-/** A named, forward-only migration. `sql` may contain multiple statements. */
+/**
+ * A named, forward-only migration. `sql` may hold several statements over several
+ * lines, separated by `;`. D1 rejects a comment after the last statement.
+ */
 export interface Migration {
 	name: string
 	sql: string
@@ -83,29 +86,30 @@ export interface Migration {
 
 /**
  * Apply any migrations not yet recorded, in array order, tracking applied names
- * in a `_cf_migrations` table. Forward-only and idempotent — already-applied
- * migrations are skipped. Returns the names that ran this time.
+ * in a `cf_migrations` table (D1 refuses names starting `_cf_`). Forward-only and
+ * idempotent — already-applied migrations are skipped. Returns the names that ran
+ * this time.
  *
- * ponytail: each migration's SQL runs via `exec` (no surrounding transaction).
- * If a migration spanning multiple statements fails partway, earlier statements
- * in it are not rolled back — keep each migration small, or wrap DDL yourself.
+ * A migration and its `cf_migrations` row are written separately, not in one
+ * transaction, so keep each migration small.
  */
 export async function runMigrations(db: D1Database, migrations: Migration[]): Promise<string[]> {
 	await execute(
 		db,
-		"CREATE TABLE IF NOT EXISTS _cf_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (datetime('now')))"
+		"CREATE TABLE IF NOT EXISTS cf_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (datetime('now')))"
 	)
 
 	const applied = new Set(
-		(await query<{ name: string }>(db, 'SELECT name FROM _cf_migrations')).map((r) => r.name)
+		(await query<{ name: string }>(db, 'SELECT name FROM cf_migrations')).map((r) => r.name)
 	)
 
 	const ran: string[] = []
 	for (const migration of migrations) {
 		if (applied.has(migration.name)) continue
 		try {
-			await db.exec(migration.sql)
-			await execute(db, 'INSERT INTO _cf_migrations (name) VALUES (?)', migration.name)
+			// Not `exec`: it treats every line as a separate statement.
+			await execute(db, migration.sql)
+			await execute(db, 'INSERT INTO cf_migrations (name) VALUES (?)', migration.name)
 			ran.push(migration.name)
 		} catch (cause) {
 			throw (

@@ -94,7 +94,7 @@ export default defineFetch<Env>(async (req, env) => {
 
 ## Migrations
 
-`runMigrations` records applied names in a `_cf_migrations` table and skips
+`runMigrations` records applied names in a `cf_migrations` table and skips
 them on later calls, so it is safe to run on every request or at startup. It is
 forward-only: to change a table, add a new migration rather than editing an old
 one. Each migration runs without a surrounding transaction, so keep each one to

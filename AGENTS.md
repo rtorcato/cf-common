@@ -103,7 +103,7 @@ if (!token) throw new CloudflareError('Missing token', { status: 401 })
 const body = await parseJson(request, z.object({ email: z.string().email() }))
 ```
 
-**D1 with migrations.** `runMigrations` is forward-only and idempotent. It records applied names in `_cf_migrations` and returns the names it ran on this call. It does not wrap a migration in a transaction, so keep each one small.
+**D1 with migrations.** `runMigrations` is forward-only and idempotent. It records applied names in `cf_migrations` and returns the names it ran on this call. It does not wrap a migration in a transaction, so keep each one small.
 ```ts
 import { execute, query, runMigrations } from '@rtorcato/cf-common/d1'
 

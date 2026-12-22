@@ -5,7 +5,6 @@ import { batch, execute, query, queryFirst, runMigrations } from './index'
 // `allRows` is what every `.all()` returns (the migrations runner has a single SELECT).
 function fakeD1(opts: { allRows?: unknown[]; firstRow?: unknown } = {}) {
 	const run = vi.fn(async () => ({ success: true, meta: {} }) as unknown as D1Result)
-	const exec = vi.fn(async () => ({ count: 0, duration: 0 }) as D1ExecResult)
 	const bound: Array<{ sql: string; params: unknown[] }> = []
 	const batchFn = vi.fn(async (stmts: unknown[]) =>
 		stmts.map(() => ({ success: true }) as unknown as D1Result)
@@ -24,9 +23,8 @@ function fakeD1(opts: { allRows?: unknown[]; firstRow?: unknown } = {}) {
 			return stmt as unknown as D1PreparedStatement
 		},
 		batch: batchFn,
-		exec,
 	} as unknown as D1Database
-	return { db, run, exec, bound, batchFn }
+	return { db, run, bound, batchFn }
 }
 
 // Every call on this fake rejects with `error`.
@@ -84,13 +82,14 @@ describe('d1 module', () => {
 	})
 
 	it('runMigrations applies only unrecorded migrations in order', async () => {
-		const { db, exec } = fakeD1({ allRows: [{ name: '001_init' }] })
+		const { db, bound } = fakeD1({ allRows: [{ name: '001_init' }] })
 		const ran = await runMigrations(db, [
 			{ name: '001_init', sql: 'CREATE TABLE a (id);' },
 			{ name: '002_users', sql: 'CREATE TABLE users (id);' },
 		])
 		expect(ran).toEqual(['002_users'])
-		expect(exec).toHaveBeenCalledOnce()
-		expect(exec).toHaveBeenCalledWith('CREATE TABLE users (id);')
+		const sql = bound.map((b) => b.sql)
+		expect(sql).toContain('CREATE TABLE users (id);')
+		expect(sql).not.toContain('CREATE TABLE a (id);')
 	})
 })
