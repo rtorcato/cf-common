@@ -90,8 +90,9 @@ export interface Migration {
  * idempotent — already-applied migrations are skipped. Returns the names that ran
  * this time.
  *
- * A migration and its `cf_migrations` row are written separately, not in one
- * transaction, so keep each migration small.
+ * A migration and its `cf_migrations` row are written in one batch, so both
+ * apply or neither does. A concurrent call that loses the race throws
+ * `D1_MIGRATION_FAILED`; calling again is safe.
  */
 export async function runMigrations(db: D1Database, migrations: Migration[]): Promise<string[]> {
 	await execute(
@@ -108,8 +109,11 @@ export async function runMigrations(db: D1Database, migrations: Migration[]): Pr
 		if (applied.has(migration.name)) continue
 		try {
 			// Not `exec`: it treats every line as a separate statement.
-			await execute(db, migration.sql)
-			await execute(db, 'INSERT INTO cf_migrations (name) VALUES (?)', migration.name)
+			// One batch is one transaction: a concurrent call that loses rolls back.
+			await batch(db, [
+				{ sql: migration.sql },
+				{ sql: 'INSERT INTO cf_migrations (name) VALUES (?)', params: [migration.name] },
+			])
 			ran.push(migration.name)
 		} catch (cause) {
 			throw (

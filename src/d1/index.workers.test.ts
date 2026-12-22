@@ -25,4 +25,14 @@ describe('d1 migrations (workers pool)', () => {
 			{ id: '1', body: 'a;b' },
 		])
 	})
+
+	it('applies a migration once across concurrent calls', async () => {
+		await runMigrations(env.TEST_D1, [{ name: '001_table', sql: 'CREATE TABLE hits (n INTEGER)' }])
+		const migrations = [{ name: '002_seed', sql: 'INSERT INTO hits (n) VALUES (1)' }]
+
+		await Promise.allSettled([1, 2, 3].map(() => runMigrations(env.TEST_D1, migrations)))
+
+		expect(await query(env.TEST_D1, 'SELECT n FROM hits')).toEqual([{ n: 1 }])
+		expect(await runMigrations(env.TEST_D1, migrations)).toEqual([])
+	})
 })
