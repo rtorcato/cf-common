@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isCloudflareError } from '../errors/index'
-import { bearerToken, cf, clientIp, parseJson } from './index'
+import { bearerToken, cf, clientIp, parseJson, tlsKeyExchange } from './index'
 
 /** A schema with the `parse` contract parseJson needs, without pulling in Zod. */
 const emailSchema = {
@@ -62,5 +62,23 @@ describe('request module', () => {
 
 	it('cf returns undefined for a synthetic Request', () => {
 		expect(cf(jsonRequest('{}'))).toBeUndefined()
+	})
+
+	it.each([
+		['X25519MLKEM768', 'post-quantum'],
+		['X25519', 'classical'],
+		['P-256', 'classical'],
+		['NONE', 'classical'],
+		['UNK', 'unknown'],
+		['', undefined],
+		[undefined, undefined],
+	])('tlsKeyExchange classifies the group %j as %j', (tlsClientKeyExchangeGroup, expected) => {
+		const request = jsonRequest('{}')
+		Object.defineProperty(request, 'cf', { value: { tlsClientKeyExchangeGroup } })
+		expect(tlsKeyExchange(request)).toBe(expected)
+	})
+
+	it('tlsKeyExchange returns undefined without request.cf', () => {
+		expect(tlsKeyExchange(jsonRequest('{}'))).toBeUndefined()
 	})
 })

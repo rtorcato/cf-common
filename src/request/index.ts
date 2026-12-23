@@ -20,6 +20,35 @@ export function cf(request: Request): IncomingRequestCfProperties | undefined {
 	return request.cf as IncomingRequestCfProperties | undefined
 }
 
+/** How the client's TLS key exchange is classified by {@link tlsKeyExchange}. */
+export type TlsKeyExchange = 'post-quantum' | 'classical' | 'unknown'
+
+/**
+ * Whether the client negotiated a post-quantum TLS key exchange, from
+ * `request.cf.tlsClientKeyExchangeGroup`:
+ *
+ * - `'post-quantum'`: a hybrid ML-KEM group such as `X25519MLKEM768`
+ * - `'classical'`: `X25519`, `P-256`, … or `NONE` (no named group)
+ * - `'unknown'`: `UNK`, TLS with no group reported. This does not mean classical.
+ * - `undefined`: no client TLS metadata on this request
+ *
+ * It describes the client-to-Cloudflare connection only, not the one to your
+ * origin. A Worker runs after the handshake and can't upgrade it, so require
+ * post-quantum TLS in the zone's TLS settings.
+ *
+ * @example
+ * if (tlsKeyExchange(request) === 'classical') showUpgradeNotice()
+ */
+export function tlsKeyExchange(request: Request): TlsKeyExchange | undefined {
+	// ponytail: `@cloudflare/workers-types` doesn't type this field yet. Drop the
+	// cast once `IncomingRequestCfProperties` has it.
+	const group = (cf(request) as { tlsClientKeyExchangeGroup?: unknown } | undefined)
+		?.tlsClientKeyExchangeGroup
+	if (typeof group !== 'string' || !group) return undefined
+	if (group === 'UNK') return 'unknown'
+	return group.includes('MLKEM') ? 'post-quantum' : 'classical'
+}
+
 /**
  * The minimal shape `parseJson` needs from a schema: a `parse` that returns the
  * validated value or throws. A Zod schema (`z.object({...})`) satisfies this as
