@@ -21,6 +21,34 @@ const gateway = createAiGateway({
 })
 ```
 
+A token scoped to this gateway alone, with the
+[Individual AI Gateway Run](https://developers.cloudflare.com/changelog/post/2026-12-18-gateway-scoped-tokens/)
+permission, works as `token`.
+
+## Custom domain
+
+For a gateway behind a
+[custom domain](https://developers.cloudflare.com/ai-gateway/configuration/custom-domains/),
+give the hostname instead of the two ids:
+
+```ts
+const gateway = createAiGateway({
+  domain: 'ai.example.com',
+  token: requireEnv(env, 'AI_GATEWAY_TOKEN'),
+})
+
+gateway.url('openai') // https://ai.example.com/openai
+```
+
+The REST API routes sit at the domain root, so name their first path segment
+where a provider would go: `fetch('v1', '/chat/completions', …)` calls
+`/v1/chat/completions`, and `fetch('run', '', …)` calls `/run`.
+
+`domain` must be a bare hostname, with no scheme, port, path or query. The token
+and provider keys are sent to it, so take it from your own config and never from
+a request. If Cloudflare Access protects the domain, a gateway token alone is
+refused: add your Access credential to `fetch`'s `init.headers`.
+
 ## Call a provider
 
 `json` POSTs a JSON body to the provider's own path and returns the parsed
@@ -136,7 +164,7 @@ Without a binding, call Workers AI over REST through the gateway with provider
 | Code | Status | When |
 | --- | --- | --- |
 | `AI_GATEWAY_FAILED` | 502 (not exposed) | Network error, a non-2xx response (a 3xx included, since redirects are never followed), or a non-JSON body from `json`. The upstream status and body are on `cause` |
-| `AI_GATEWAY_INVALID` | 500 (not exposed) | An empty account or gateway id, a `.`/`..` id, provider or path segment, or an invalid routing option |
+| `AI_GATEWAY_INVALID` | 500 (not exposed) | An empty account or gateway id, a `.`/`..` id, provider or path segment, a `domain` that isn't a bare hostname or comes with an id, or an invalid routing option |
 
 Neither the gateway token nor a provider key appears in the error message.
 

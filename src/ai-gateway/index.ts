@@ -7,8 +7,30 @@ const BASE_URL = 'https://gateway.ai.cloudflare.com/v1'
 export interface AiGatewayConfig {
 	accountId: string
 	gatewayId: string
-	/** An API token with AI Gateway Run, sent as `cf-aig-authorization`. */
+	/**
+	 * An API token with AI Gateway Run, or one scoped to this gateway with
+	 * Individual AI Gateway Run, sent as `cf-aig-authorization`.
+	 */
 	token?: string
+	domain?: never
+}
+
+/**
+ * A gateway behind a
+ * [custom domain](https://developers.cloudflare.com/ai-gateway/configuration/custom-domains/).
+ * The hostname identifies the account and gateway, so neither id is given.
+ */
+export interface AiGatewayDomainConfig {
+	/**
+	 * A bare hostname such as `ai.example.com`: no scheme, port, path, query or
+	 * userinfo. The token and provider keys are sent to it, so take it from your
+	 * own config, never from a request.
+	 */
+	domain: string
+	/** As {@link AiGatewayConfig.token}. */
+	token?: string
+	accountId?: never
+	gatewayId?: never
 }
 
 /**
@@ -89,6 +111,17 @@ function providerList(value: readonly string[] | undefined, what: string): strin
 	return value.join(',')
 }
 
+// At least two DNS labels, the last starting with a letter so that no spelling of
+// an IPv4 address passes. No character that could end the host (`/ \ : @ ? # %`).
+const HOSTNAME = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$/i
+
+function domainBase(domain: string): string {
+	if (typeof domain !== 'string' || domain.length > 253 || !HOSTNAME.test(domain)) {
+		throw invalid('domain')
+	}
+	return `https://${domain.toLowerCase()}`
+}
+
 function segment(value: string, what: string): string {
 	if (!value || DOT_SEGMENT.test(value)) throw invalid(what)
 	return encodeURIComponent(value)
@@ -96,18 +129,28 @@ function segment(value: string, what: string): string {
 
 /**
  * Build a gateway URL: `https://gateway.ai.cloudflare.com/v1/<account>/<gateway>`,
- * plus `/<provider>` when given. An empty id or a `.`/`..` one throws a
- * non-exposed 500 `AI_GATEWAY_INVALID`, since the ids come from config.
+ * or `https://<domain>` for a custom domain, plus `/<provider>` when given. An
+ * empty id or a `.`/`..` one, a domain that isn't a bare hostname, or a domain
+ * given together with an id throws a non-exposed 500 `AI_GATEWAY_INVALID`, since
+ * all of them come from config.
  *
  * @example
  * gatewayUrl({ accountId, gatewayId: 'prod' }, 'openai')
  * // https://gateway.ai.cloudflare.com/v1/<accountId>/prod/openai
+ * gatewayUrl({ domain: 'ai.example.com' }, 'openai')
+ * // https://ai.example.com/openai
  */
 export function gatewayUrl(
-	config: Pick<AiGatewayConfig, 'accountId' | 'gatewayId'>,
+	config: AiGatewayConfig | AiGatewayDomainConfig,
 	provider?: string
 ): string {
-	const base = `${BASE_URL}/${segment(config.accountId, 'account id')}/${segment(config.gatewayId, 'gateway id')}`
+	let base: string
+	if (config.domain === undefined) {
+		base = `${BASE_URL}/${segment(config.accountId, 'account id')}/${segment(config.gatewayId, 'gateway id')}`
+	} else {
+		if (config.accountId !== undefined || config.gatewayId !== undefined) throw invalid('config')
+		base = domainBase(config.domain)
+	}
 	return provider === undefined ? base : `${base}/${segment(provider, 'provider')}`
 }
 
@@ -175,8 +218,10 @@ export function gatewayHeaders(
  *   { model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'hi' }] },
  *   { cacheTtl: 3600 }
  * )
+ * // Behind a custom domain:
+ * createAiGateway({ domain: 'ai.example.com', token })
  */
-export function createAiGateway(config: AiGatewayConfig): AiGatewayClient {
+export function createAiGateway(config: AiGatewayConfig | AiGatewayDomainConfig): AiGatewayClient {
 	const url = (provider?: string) => gatewayUrl(config, provider)
 
 	const fail = (provider: string, detail: string, cause: unknown) =>
