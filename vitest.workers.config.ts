@@ -17,6 +17,7 @@ export default defineConfig({
 				kvNamespaces: ['TEST_KV'],
 				r2Buckets: ['TEST_R2'],
 				d1Databases: ['TEST_D1'],
+				artifacts: { TEST_ARTIFACTS: { namespace: 'test' } },
 				durableObjects: { TEST_DO: 'TestCounter', TEST_WS: 'TestChat' },
 				workflows: { TEST_WF: { name: 'test-wf', className: 'TestWorkflow' } },
 				// The symbol is miniflare's kCurrentWorker (binds to this worker's own

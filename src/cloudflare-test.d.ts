@@ -9,6 +9,7 @@ declare module 'cloudflare:test' {
 		TEST_KV: KVNamespace
 		TEST_R2: R2Bucket
 		TEST_D1: D1Database
+		TEST_ARTIFACTS: Artifacts
 		TEST_DO: DurableObjectNamespace<import('./do/fixture.workers').TestCounter>
 		TEST_WS: DurableObjectNamespace<import('./do/fixture.workers').TestChat>
 		TEST_WF: Workflow<{ n: number }>

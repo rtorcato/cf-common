@@ -48,7 +48,7 @@
     "@changesets/cli": "^3.0.3",
     "@cloudflare/puppeteer": "^2.0.1",
     "@cloudflare/vitest-plugin": "1.10.4",
-    "@cloudflare/workers-types": "^5.20261124.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@rtorcato/repo-ai": "^3.11.0",
@@ -135,6 +135,10 @@
     "./ai-gateway": {
       "types": "./dist/ai-gateway/index.d.ts",
       "import": "./dist/ai-gateway/index.js"
+    },
+    "./artifacts": {
+      "types": "./dist/artifacts/index.d.ts",
+      "import": "./dist/artifacts/index.js"
     },
     "./pipelines": {
       "types": "./dist/pipelines/index.d.ts",

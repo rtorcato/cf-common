@@ -136,6 +136,13 @@ const MODULES: Mod[] = [
 		guide: true,
 	},
 	{
+		name: 'Artifacts',
+		subpath: 'artifacts',
+		desc: 'Repo handles, paged listings, error mapping.',
+		status: 'Storage',
+		guide: true,
+	},
+	{
 		name: 'Queues',
 		subpath: 'queues',
 		desc: 'Typed producer/consumer, batch ack helpers.',

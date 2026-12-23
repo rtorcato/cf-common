@@ -35,4 +35,5 @@ export const MODULES: Record<string, string> = {
 	analytics: 'Analytics Engine writes with named columns.',
 	pipelines: 'Typed producer over a Pipeline binding, with chunked batches.',
 	images: 'Cloudflare Images uploads, variant and transform URLs, signed URLs.',
+	artifacts: 'Artifacts repos: released handles, followed cursors and error mapping.',
 }
