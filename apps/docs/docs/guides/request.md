@@ -8,7 +8,7 @@ Worker needs. Each helper takes the `Request` and returns a value. There is no
 request wrapper.
 
 ```ts
-import { bearerToken, cf, clientIp, parseJson } from '@rtorcato/cf-common/request'
+import { bearerToken, cf, clientIp, parseJson, tlsKeyExchange } from '@rtorcato/cf-common/request'
 ```
 
 ## Validate a JSON body
@@ -61,6 +61,19 @@ const colo = cf(request)?.colo
 (`country`, `colo`, `tlsVersion`, `asn`, …). It is `undefined` under
 `wrangler dev` without `--remote` and on a synthetic `Request`, so always handle
 the missing case.
+
+## Post-quantum TLS
+
+```ts
+const kind = tlsKeyExchange(request) // 'post-quantum' | 'classical' | 'unknown' | undefined
+```
+
+`tlsKeyExchange(request)` reads `request.cf.tlsClientKeyExchangeGroup`. A group
+containing `MLKEM` is `post-quantum`, `UNK` (TLS was used but no group was
+reported) is `unknown`, and any other group, `NONE` included, is `classical`.
+With no client TLS metadata it returns `undefined`. It describes the
+client-to-Cloudflare connection only, and a Worker can't upgrade that
+connection, so require post-quantum TLS in the zone's TLS settings.
 
 For a runnable walkthrough, see the `/whoami` and `/echo` routes in
 `apps/example`. See the [`request` API reference](/docs/api/request) for every
