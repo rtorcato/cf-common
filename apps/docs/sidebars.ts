@@ -49,6 +49,7 @@ const sidebars: SidebarsConfig = {
 				'guides/analytics',
 				'guides/pipelines',
 				'guides/images',
+				'guides/artifacts',
 			],
 		},
 		{
