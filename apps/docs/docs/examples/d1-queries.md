@@ -94,12 +94,12 @@ export default defineFetch<Env>(async (req, env) => {
 
 ## Migrations
 
-`runMigrations` records applied names in a `_cf_migrations` table and skips
+`runMigrations` records applied names in a `cf_migrations` table and skips
 them on later calls, so it is safe to run on every request or at startup. It is
 forward-only: to change a table, add a new migration rather than editing an old
-one. Each migration runs without a surrounding transaction, so keep each one to
-a single change. A failure throws a `CloudflareError` with code
-`D1_MIGRATION_FAILED`.
+one. Each migration is applied and recorded in one batch. A failure throws a
+`CloudflareError` with code `D1_MIGRATION_FAILED`; so does a concurrent call
+that loses the race, and calling again is safe.
 
 Running migrations from the Worker suits small apps. For a team, prefer
 `wrangler d1 migrations apply` in CI and drop the call from the handler.
