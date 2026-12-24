@@ -24,3 +24,16 @@ overrides:
   tinypool@1: ^2.1.2
   vite@8: ^8.1.6
   terser@5: ^5.51.3
+  # Parents still ask for vulnerable majors (#324).
+  css-what: ^8.1.0
+  minimatch@10: ^11.0.8
+  serialize-javascript@6: ^7.1.3
+  uuid@8: ^11.1.1
+  websocket-driver: ^0.8.3
+  # cheerio (latest 1.2.0) and renderkid still ask for these (#324). domutils is
+  # pinned so it moves together with its patch.
+  parse5@7: ^8.1.1
+  domutils: 4.1.2
+
+patchedDependencies:
+  domutils@4.1.2: patches/domutils@4.1.2.patch
