@@ -1,5 +1,17 @@
 # @rtorcato/cf-common
 
+## 2.3.0
+
+### Minor Changes
+
+- fd998a1: feat(ai-gateway): support AI Gateway custom domains. `createAiGateway` and `gatewayUrl` now take `{ domain: 'ai.example.com', token? }` in place of `accountId` and `gatewayId`. The domain must be a bare hostname, since the token and provider keys are sent to it.
+- eee2717: feat(artifacts): add the `@rtorcato/cf-common/artifacts` module. `createArtifactsStore` releases repo handles, follows the cursors of `repos`, `refs` and `tree`, and maps binding failures to `CloudflareError` codes (`ARTIFACTS_*`). Its types need `@cloudflare/workers-types` 5.20261217.1 or later.
+- 336a472: feat(request): add `tlsKeyExchange(request)`, which reads `request.cf.tlsClientKeyExchangeGroup` and returns `'post-quantum'`, `'classical'`, `'unknown'` or `undefined`.
+
+### Patch Changes
+
+- b6230a7: `runMigrations` now works on D1. It tracks migrations in `cf_migrations` (D1 refused `_cf_migrations`) and accepts SQL split over several lines. A comment after a migration's last statement is rejected by D1.
+
 ## 2.2.0
 
 ### Minor Changes
