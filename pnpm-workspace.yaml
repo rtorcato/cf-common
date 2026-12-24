@@ -37,3 +37,7 @@ overrides:
 
 patchedDependencies:
   domutils@4.1.2: patches/domutils@4.1.2.patch
+  # minimatch 11 made `matchOne` private, which typedoc still calls when it walks
+  # into a subfolder of a module; the patch uses the public partial match instead.
+  # Drop it once typedoc takes minimatch 11 (#326).
+  typedoc@^0.28.20: patches/typedoc@0.28.20.patch

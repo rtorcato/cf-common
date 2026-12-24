@@ -26,6 +26,7 @@ pnpmfileChecksum: sha256-h5jBOFZaCvKlUMXC9d+lFRs4OqKm/RymRCumTp3i9Fk=
 
 patchedDependencies:
   domutils@4.1.2: 3b568e78952b70bcf507f24f1d867373871abccebb8c9e195f3518dfecb39f89
+  typedoc@^0.28.20: 0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29
 
 importers:
 
@@ -143,16 +144,16 @@ importers:
         version: 19.3.0
       docusaurus-plugin-typedoc:
         specifier: ^1.4.3
-        version: 1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20)
+        version: 1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)))(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29))
       typedoc:
         specifier: ^0.28.20
-        version: 0.28.20
+        version: 0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)
       typedoc-plugin-frontmatter:
         specifier: ^1.3.3
-        version: 1.3.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20)
+        version: 1.3.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)))(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29))
       typedoc-plugin-markdown:
         specifier: ^4.14.1
-        version: 4.14.1(typedoc@0.28.20)
+        version: 4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29))
       typescript:
         specifier: ~7.0.2
         version: 7.0.2
@@ -5334,8 +5335,8 @@ packages:
   hast-util-parse-selector@4.0.0:
     resolution: {integrity: sha512-wkQCkSYoOGCRKERFWcxMVMOcYE2K1AaNLU8DXS9arxnLOUEWbOXKXiJUNzEpqZ3JOKpnha3jkFrumEjVliDe7A==}
 
-  hast-util-raw@9.1.0:
-    resolution: {integrity: sha512-Y8/SBAHkZGoNkpzqqfCldijcuUKh7/su31kEBp67cFY09Wy0mTRgtsLYsiIxMJxlu0f6AA5SUTbDR8K0rxnbUw==}
+  hast-util-raw@9.2.2:
+    resolution: {integrity: sha512-JAT3l8Hv/HxrKo/6IyR5kz/5HYgrBHgT7NNTqFEQS+zngD8qVprN746bvWw2CdfIArPQBqJzCxMuJ5W7uCNd/g==}
 
   hast-util-to-estree@3.1.3:
     resolution: {integrity: sha512-48+B/rJWAp0jamNbAAf9M7Uf//UVqAoMmgXhBdxTDJLGKY+LRnZ99qcG+Qjl5HfMpYNzS5v4EAwVEF34LeAj7w==}
@@ -14378,11 +14379,11 @@ snapshots:
     dependencies:
       '@leichtgewicht/ip-codec': 2.0.5
 
-  docusaurus-plugin-typedoc@1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20):
+  docusaurus-plugin-typedoc@1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)))(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)):
     dependencies:
-      typedoc: 0.28.20
-      typedoc-docusaurus-theme: 1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20)
-      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20)
+      typedoc: 0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)
+      typedoc-docusaurus-theme: 1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)))(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29))
+      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29))
 
   dom-converter@0.2.0:
     dependencies:
@@ -15070,7 +15071,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
-  hast-util-raw@9.1.0:
+  hast-util-raw@9.2.2:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
@@ -17756,7 +17757,7 @@ snapshots:
   rehype-raw@7.0.0:
     dependencies:
       '@types/hast': 3.0.5
-      hast-util-raw: 9.1.0
+      hast-util-raw: 9.2.2
       vfile: 6.0.3
 
   rehype-recma@1.0.0(supports-color@10.2.2):
@@ -18702,22 +18703,22 @@ snapshots:
     dependencies:
       is-typedarray: 1.0.0
 
-  typedoc-docusaurus-theme@1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20):
+  typedoc-docusaurus-theme@1.4.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)))(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)):
     dependencies:
-      typedoc: 0.28.20
-      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20)
+      typedoc: 0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)
+      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29))
 
-  typedoc-plugin-frontmatter@1.3.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20))(typedoc@0.28.20):
+  typedoc-plugin-frontmatter@1.3.3(typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)))(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)):
     dependencies:
-      typedoc: 0.28.20
-      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20)
+      typedoc: 0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)
+      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29))
       yaml: 2.9.1
 
-  typedoc-plugin-markdown@4.14.1(typedoc@0.28.20):
+  typedoc-plugin-markdown@4.14.1(typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)):
     dependencies:
-      typedoc: 0.28.20
+      typedoc: 0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29)
 
-  typedoc@0.28.20:
+  typedoc@0.28.20(patch_hash=0ea89c8f6b9291b1492e508788ad748ca13fd42bc1eb740d562ae790b4ecea29):
     dependencies:
       '@gerrit0/mini-shiki': 3.23.0
       lunr: 2.3.9
